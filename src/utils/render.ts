@@ -140,7 +140,12 @@ export async function renderFullCanvas(doc: EditorDocument, assets: AssetMap, fr
  * A few pixels of neighboring canvas are drawn first, then cropped away, so
  * image smoothing at the cut matches a single continuous render.
  */
-export async function renderSlide(doc: EditorDocument, slideIndex: number, assets: AssetMap) {
+export async function renderSlide(
+  doc: EditorDocument,
+  slideIndex: number,
+  assets: AssetMap,
+  options?: { willReadFrequently?: boolean },
+) {
   await prepareFonts(doc);
   const slideW = doc.canvas.slideWidth;
   const slideH = doc.canvas.slideHeight;
@@ -153,7 +158,7 @@ export async function renderSlide(doc: EditorDocument, slideIndex: number, asset
   const slide = document.createElement('canvas');
   slide.width = slideW;
   slide.height = slideH;
-  const context = slide.getContext('2d');
+  const context = slide.getContext('2d', options?.willReadFrequently ? { willReadFrequently: true } : undefined);
   if (!context) throw new Error('Could not crop the exported slide.');
   context.imageSmoothingEnabled = false;
   context.drawImage(raw, BLEED, BLEED, slideW, slideH, 0, 0, slideW, slideH);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Circle, Eye, EyeOff, GripVertical, Image as ImageIcon, Lock, Square, Trash2, Type, Unlock } from 'lucide-react';
+import { ChevronDown, ChevronUp, Circle, Eye, EyeOff, GripVertical, Image as ImageIcon, Lock, Square, Trash2, Type, Unlock, X } from 'lucide-react';
 import { useEditor } from '../../context/EditorContext';
 import type { EditorElement } from '../../types/editor';
 
@@ -10,14 +10,21 @@ function LayerIcon({ element }: { element: EditorElement }) {
   return <Square size={14} />;
 }
 
-export function LayersPanel() {
+export function LayersPanel({ onClose }: { onClose?: () => void }) {
   const { document: doc, selectedId, select, deleteElement, toggleVisible, reorderLayer, moveLayer, patchElement } = useEditor();
   const [dragId, setDragId] = useState<string | null>(null);
   const layers = [...doc.elements].reverse();
 
   return (
     <div className="layers">
-      <p className="panel-label">Layers</p>
+      <div className="panel-title-row">
+        <p className="panel-label">Layers</p>
+        {onClose && (
+          <button type="button" className="icon-btn mobile-only drawer-close-btn" aria-label="Close layers panel" onClick={onClose}>
+            <X size={16} />
+          </button>
+        )}
+      </div>
       {layers.length === 0 && <p className="muted">No layers yet.</p>}
       <ul>
         {layers.map((element) => {

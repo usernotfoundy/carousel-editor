@@ -2,7 +2,7 @@ import type { EditorDocument } from '../types/editor';
 import { renderFullCanvas, renderSlide } from './render';
 
 function pixel(canvas: HTMLCanvasElement, x: number, y: number) {
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
   const data = context.getImageData(x, y, 1, 1).data;
   return [data[0], data[1], data[2], data[3]];
@@ -17,7 +17,7 @@ function crop(full: HTMLCanvasElement, x: number, y: number, width: number, heig
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) throw new Error('Could not crop the comparison canvas.');
   context.imageSmoothingEnabled = false;
   context.drawImage(full, x, y, width, height, 0, 0, width, height);
@@ -64,17 +64,21 @@ const seamDocument = (): EditorDocument => ({
 export async function verifyExportSeam() {
   const doc = seamDocument();
   const full = await renderFullCanvas(doc, {});
-  const left = await renderSlide(doc, 0, {});
-  const right = await renderSlide(doc, 1, {});
+  const left = await renderSlide(doc, 0, {}, { willReadFrequently: true });
+  const right = await renderSlide(doc, 1, {}, { willReadFrequently: true });
   const fullLeft = crop(full.canvas, 0, 0, 1080, 1350);
   const fullRight = crop(full.canvas, 1080, 0, 1080, 1350);
   const samples = [
     { x: 1070, y: 250 },
     { x: 20, y: 250 },
   ];
-  const leftOk = equal(pixel(left, samples[0].x, samples[0].y), pixel(fullLeft, samples[0].x, samples[0].y));
-  const rightOk = equal(pixel(right, samples[1].x, samples[1].y), pixel(fullRight, samples[1].x, samples[1].y));
-  const red = pixel(left, 1070, 250);
+  const leftPixel = pixel(left, samples[0].x, samples[0].y);
+  const fullLeftPixel = pixel(fullLeft, samples[0].x, samples[0].y);
+  const rightPixel = pixel(right, samples[1].x, samples[1].y);
+  const fullRightPixel = pixel(fullRight, samples[1].x, samples[1].y);
+  const leftOk = equal(leftPixel, fullLeftPixel);
+  const rightOk = equal(rightPixel, fullRightPixel);
+  const red = leftPixel;
   const isRed = !!red && red[0] > 240 && red[1] < 20 && red[2] < 60 && red[3] === 255;
   const sizeOk = left.width === 1080 && left.height === 1350 && right.width === 1080 && right.height === 1350;
   const ok = leftOk && rightOk && isRed && sizeOk;
@@ -85,10 +89,10 @@ export async function verifyExportSeam() {
       isRed,
       sizeOk,
       red,
-      left: pixel(left, 1070, 250),
-      fullLeft: pixel(fullLeft, 1070, 250),
-      right: pixel(right, 20, 250),
-      fullRight: pixel(fullRight, 20, 250),
+      left: leftPixel,
+      fullLeft: fullLeftPixel,
+      right: rightPixel,
+      fullRight: fullRightPixel,
     });
   }
   return ok;

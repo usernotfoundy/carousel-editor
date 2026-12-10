@@ -13,13 +13,14 @@ import {
   Lock,
   Trash2,
   Unlock,
+  X,
 } from 'lucide-react';
 import { useEditor, useTransientElement } from '../../context/EditorContext';
 import { ColorField, Field, NumberField } from '../ui/Fields';
 import { FONT_FAMILIES, FONT_WEIGHTS, FORMATS, SLIDE_SHORTCUTS, fontLabel, totalWidth } from '../../utils/formats';
 import type { TextAlign } from '../../types/editor';
 
-export function PropertiesPanel() {
+export function PropertiesPanel({ onClose }: { onClose?: () => void }) {
   const editor = useEditor();
   const live = useTransientElement();
   const backgroundInput = useRef<HTMLInputElement>(null);
@@ -35,7 +36,14 @@ export function PropertiesPanel() {
     return (
       <aside className="inspector">
         <div className="inspector-scroll">
-          <p className="panel-label">Canvas</p>
+          <div className="panel-title-row">
+            <p className="panel-label">Canvas</p>
+            {onClose && (
+              <button type="button" className="icon-btn mobile-only drawer-close-btn" aria-label="Close style panel" onClick={onClose}>
+                <X size={16} />
+              </button>
+            )}
+          </div>
           <p className="concept">
             This is one continuous design. The guides show where each Instagram slide will be cut.
           </p>
@@ -163,7 +171,14 @@ export function PropertiesPanel() {
     <aside className="inspector">
       <div className="inspector-scroll">
         <div className="inspector-head">
-          <p className="panel-label">{live.type}</p>
+          <div className="panel-title-row">
+            <p className="panel-label">{live.type}</p>
+            {onClose && (
+              <button type="button" className="icon-btn mobile-only drawer-close-btn" aria-label="Close style panel" onClick={onClose}>
+                <X size={16} />
+              </button>
+            )}
+          </div>
           <div className="action-row">
             <button type="button" className="icon-btn" aria-label="Bring forward" onClick={() => editor.moveLayer(live.id, 'forward')}>
               <ArrowUp size={14} />

@@ -141,11 +141,11 @@ export function Editor() {
       />
       <aside className={`sidebar ${panel === 'layers' ? 'open' : ''}`}>
         <Toolbar onTemplates={() => setTemplatesOpen(true)} />
-        <LayersPanel />
+        <LayersPanel onClose={() => setPanel(null)} />
       </aside>
       <CanvasStage viewport={viewport} onTemplates={() => setTemplatesOpen(true)} />
       <div className={panel === 'properties' ? 'inspector-slot open' : 'inspector-slot'}>
-        <PropertiesPanel />
+        <PropertiesPanel onClose={() => setPanel(null)} />
       </div>
       <StatusBar viewport={viewport} />
       <MobileDock
